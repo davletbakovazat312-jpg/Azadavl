@@ -10,3 +10,6 @@
 /telegram-mini-app/*
 !/telegram-mini-app/index.html
 !/telegram-mini-app/README.md
+!/telegram-mini-app/bot.py
+!/telegram-mini-app/requirements.txt
+!/telegram-mini-app/.env.example
