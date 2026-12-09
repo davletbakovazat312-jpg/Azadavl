@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0E14">
+  <meta name="description" content="Мини-приложение Azat Digital: выберите задачу, пройдите короткий квиз и обсудите сайты, Telegram-боты, CRM и автоматизацию.">
+  <meta property="og:title" content="Azat Digital — Mini App">
+  <meta property="og:description" content="Подберите цифровое решение для бизнеса и оставьте заявку через Telegram.">
+  <title>Azat Digital — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --tg-theme-bg-color: #0B0E14;
+      --tg-theme-text-color: #F4F6FA;
+      --tg-theme-hint-color: #9AA6B7;
+      --tg-theme-link-color: #8AD7FF;
+      --tg-theme-button-color: #DFFF00;
+      --tg-theme-button-text-color: #111408;
+      --tg-theme-secondary-bg-color: #131923;
+      --app-bg: var(--tg-theme-bg-color, #0B0E14);
+      --app-text: var(--tg-theme-text-color, #F4F6FA);
+      --app-muted: var(--tg-theme-hint-color, #9AA6B7);
+      --app-link: var(--tg-theme-link-color, #8AD7FF);
+      --app-panel: var(--tg-theme-secondary-bg-color, #131923);
+      --accent: #DFFF00;
+      --accent-ink: #111408;
+      --line: rgba(225, 234, 255, .12);
+      --blue-glow: rgba(62, 154, 255, .17);
+      --violet-glow: rgba(135, 84, 242, .15);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 18px; background: var(--app-bg); }
+    html[data-color-scheme="light"] { color-scheme: light; }
+    html[data-color-scheme="dark"] { color-scheme: dark; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      padding: 0 0 calc(86px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      color: var(--app-text);
+      background:
+        radial-gradient(ellipse at 16% -5%, var(--blue-glow), transparent 31rem),
+        radial-gradient(ellipse at 100% 24%, var(--violet-glow), transparent 27rem),
+        var(--app-bg, #0B0E14);
+      font-family: Inter, Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .preloader {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #0B0E14;
+      transition: opacity .35s ease, visibility .35s ease;
+    }
+
+    .preloader.done { visibility: hidden; opacity: 0; }
+    .preloader-inner { width: min(100%, 250px); text-align: center; }
+    .preloader-mark {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      place-items: center;
+      border: 1px solid rgba(223,255,0,.7);
+      border-radius: 50%;
+      color: var(--accent);
+      background: radial-gradient(circle, rgba(223,255,0,.16), rgba(13,18,28,.9) 70%);
+      box-shadow: 0 0 34px rgba(223,255,0,.16), inset 0 0 16px rgba(223,255,0,.1);
+      font-size: 18px;
+      font-weight: 850;
+      animation: loader-pulse 1.1s ease-in-out infinite;
+    }
+    .preloader-name { margin: 0; color: #F4F6FA; font-size: 12px; font-weight: 850; letter-spacing: .14em; }
+    .preloader-track { height: 3px; margin-top: 18px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.09); }
+    .preloader-progress { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #DFFF00, #8EE6FF); box-shadow: 0 0 14px rgba(223,255,0,.55); animation: load-progress .72s cubic-bezier(.22,.7,.3,1) forwards; }
+
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    ::selection { color: #111408; background: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    #app { position: relative; z-index: 1; }
+    .wrap { width: min(100% - 32px, 560px); margin-inline: auto; }
+
+    .topbar {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      display: flex;
+      min-height: 68px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px max(16px, calc((100vw - 560px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--app-bg, #0B0E14) 83%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .brand { display: flex; min-width: 0; align-items: center; gap: 10px; }
+    .brand-icon {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid rgba(223,255,0,.62);
+      border-radius: 50%;
+      color: var(--accent);
+      background: linear-gradient(145deg, rgba(223,255,0,.13), rgba(82,103,166,.13));
+      box-shadow: 0 0 24px rgba(223,255,0,.09), inset 0 0 14px rgba(223,255,0,.08);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -.08em;
+    }
+
+    .brand-name { display: block; font-size: 14px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+    .brand-sub { display: block; margin-top: 2px; color: var(--app-muted); font-size: 8px; font-weight: 700; letter-spacing: .14em; }
+    .contact-top {
+      display: inline-flex;
+      min-height: 40px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 13px;
+      color: var(--accent-ink);
+      background: var(--accent);
+      box-shadow: 0 5px 22px rgba(223,255,0,.16);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .contact-top:active, .primary:active, .secondary:active, .tab:active, .quiz-choice:active { transform: scale(.95); }
+    .main { padding-top: 18px; }
+
+    .hero {
+      position: relative;
+      min-height: 330px;
+      overflow: hidden;
+      padding: 27px 22px 25px;
+      border: 1px solid rgba(218,230,255,.16);
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 94% 16%, rgba(102,91,255,.22), transparent 37%),
+        radial-gradient(circle at 78% 100%, rgba(20,134,205,.17), transparent 39%),
+        linear-gradient(145deg, color-mix(in srgb, var(--app-panel, #131923) 93%, #211b4c), var(--app-bg, #0B0E14));
+      box-shadow: 0 22px 55px rgba(0,0,0,.18);
+      isolation: isolate;
+    }
+
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      top: 18px;
+      right: -44px;
+      width: 210px;
+      height: 210px;
+      content: "";
+      border: 1px solid rgba(152,184,255,.2);
+      border-radius: 50%;
+      box-shadow: 0 0 70px rgba(94,111,255,.15), inset -18px -20px 40px rgba(0,0,0,.35);
+      background:
+        radial-gradient(circle at 31% 26%, rgba(158,221,255,.85), transparent 15%),
+        radial-gradient(circle at 64% 68%, rgba(158,92,230,.8), transparent 28%),
+        radial-gradient(circle at 35% 36%, #304f99, #11172c 68%);
+      opacity: .76;
+    }
+
+    .hero::after {
+      position: absolute;
+      z-index: -1;
+      top: 64px;
+      right: -62px;
+      width: 245px;
+      height: 110px;
+      content: "";
+      transform: rotate(-24deg);
+      border: 1px solid rgba(150,214,255,.28);
+      border-radius: 50%;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid rgba(223,255,0,.2);
+      border-radius: 999px;
+      color: #ECF79B;
+      background: rgba(223,255,0,.06);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .hero-kicker::before { width: 6px; height: 6px; content: ""; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 440px; margin: 21px 0 12px; font-size: clamp(31px, 8.2vw, 45px); font-weight: 800; letter-spacing: -.065em; line-height: 1.02; }
+    .accent-text { color: var(--accent); }
+    .hero-copy { max-width: 390px; margin-bottom: 21px; color: color-mix(in srgb, var(--app-text) 76%, var(--app-muted)); font-size: 13px; line-height: 1.65; }
+
+    .primary {
+      display: inline-flex;
+      min-height: 49px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 14px;
+      color: var(--accent-ink);
+      background: linear-gradient(112deg, #DFFF00, #F4FF76);
+      box-shadow: 0 8px 26px rgba(223,255,0,.2);
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    .primary:hover, .contact-top:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(223,255,0,.29); }
+    .secondary {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      border: 1px solid rgba(221,233,255,.18);
+      border-radius: 14px;
+      color: var(--app-text);
+      background: rgba(255,255,255,.045);
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: border-color .18s ease, background .18s ease;
+    }
+
+    .secondary:hover { border-color: rgba(105,183,255,.44); background: rgba(70,140,220,.09); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 17px; color: var(--app-muted); font-size: 10px; }
+    .trust-row span { display: inline-flex; align-items: center; gap: 6px; }
+    .trust-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 9px rgba(223,255,0,.6); }
+
+    .section { padding-top: 34px; scroll-margin-top: 12px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+    .eyebrow { display: block; margin-bottom: 7px; color: var(--app-link); font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .section-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.045em; line-height: 1.12; }
+    .section-note { max-width: 190px; margin: 0; color: var(--app-muted); font-size: 10px; line-height: 1.45; text-align: right; }
+
+    .service-grid { display: grid; gap: 10px; }
+    .service-card, .step-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.035), transparent 70%),
+        color-mix(in srgb, var(--app-panel, #131923) 92%, transparent);
+      box-shadow: 0 14px 32px rgba(0,0,0,.12);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .service-card { padding: 17px; }
+    .service-card:hover, .step-card:hover { transform: translateY(-3px); border-color: rgba(131,178,255,.32); box-shadow: 0 18px 38px rgba(0,0,0,.2), 0 0 22px rgba(76,151,255,.06); }
+    .service-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .service-icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(112,186,255,.19); border-radius: 13px; color: #A9DDFF; background: linear-gradient(145deg, rgba(62,154,255,.16), rgba(135,84,242,.13)); }
+    .service-card:hover .service-icon { color: #EAF8FF; border-color: rgba(130,208,255,.5); box-shadow: 0 0 22px rgba(62,154,255,.18); animation: icon-wiggle .5s ease-in-out; }
+    .service-number { color: var(--app-muted); font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .service-tag { margin: 15px 0 5px; color: var(--accent); font-size: 9px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .service-card h3 { margin-bottom: 7px; font-size: 16px; font-weight: 800; letter-spacing: -.025em; }
+    .service-card p { margin-bottom: 14px; color: var(--app-muted); font-size: 11px; line-height: 1.6; }
+    .discuss-link { display: inline-flex; align-items: center; gap: 6px; color: var(--app-text); font-size: 11px; font-weight: 800; }
+    .discuss-link span { color: var(--accent); transition: transform .18s ease; }
+    .discuss-link:hover span { transform: translateX(3px); }
+
+    .process-list { display: grid; gap: 9px; }
+    .step-card { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: start; padding: 15px; }
+    .step-num { color: var(--accent); font-size: 21px; font-weight: 850; letter-spacing: -.06em; line-height: 1; text-shadow: 0 0 18px rgba(223,255,0,.18); }
+    .step-card h3 { margin: 0 0 4px; font-size: 13px; font-weight: 800; }
+    .step-card p { margin: 0; color: var(--app-muted); font-size: 10px; line-height: 1.55; }
+
+    .lead-card {
+      padding: 20px;
+      border: 1px solid rgba(223,255,0,.2);
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(98,74,198,.16), transparent 50%),
+        color-mix(in srgb, var(--app-panel, #131923) 94%, transparent);
+      box-shadow: 0 22px 55px rgba(0,0,0,.2), 0 0 38px rgba(223,255,0,.035);
+    }
+
+    .lead-card h2 { max-width: 390px; margin: 0 0 8px; font-size: clamp(23px, 6vw, 31px); font-weight: 850; letter-spacing: -.055em; line-height: 1.08; }
+    .lead-intro { margin: 0 0 17px; color: var(--app-muted); font-size: 11px; line-height: 1.6; }
+    .quiz-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 17px 0 9px; color: var(--app-muted); font-size: 10px; font-weight: 750; }
+    .quiz-progress { height: 5px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.09); }
+    .quiz-progress-fill { width: 33.333%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #DFFF00, #8EE6FF); box-shadow: 0 0 14px rgba(223,255,0,.34); transition: width .35s cubic-bezier(.2,.75,.25,1); }
+    .quiz-step { padding-top: 18px; }
+    .quiz-step[hidden], .success-screen[hidden] { display: none !important; }
+    .quiz-question { margin: 0 0 13px; font-size: 15px; font-weight: 850; letter-spacing: -.025em; }
+    .quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .quiz-choice {
+      display: flex;
+      min-height: 74px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--app-text);
+      background: rgba(255,255,255,.035);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .16s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+    .quiz-choice:hover { border-color: rgba(132,192,255,.42); background: rgba(93,144,230,.08); }
+    .quiz-choice.selected { border-color: rgba(223,255,0,.62); background: rgba(223,255,0,.09); box-shadow: 0 0 22px rgba(223,255,0,.08); }
+    .quiz-choice-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(117,185,255,.2); border-radius: 11px; color: #B5E7FF; background: rgba(62,154,255,.1); }
+    .quiz-choice-label { font-size: 11px; font-weight: 800; line-height: 1.3; }
+    .quiz-choice-note { display: block; margin-top: 3px; color: var(--app-muted); font-size: 9px; font-weight: 550; }
+    .quiz-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+    .quiz-back { min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--app-muted); background: transparent; font-size: 11px; font-weight: 750; cursor: pointer; transition: color .18s ease, border-color .18s ease, transform .16s ease; }
+    .quiz-back:hover { color: var(--app-text); border-color: rgba(255,255,255,.28); }
+    .form-grid { display: grid; gap: 11px; }
+    .field-label { display: block; margin-bottom: 6px; color: var(--app-text); font-size: 10px; font-weight: 750; }
+    .field {
+      display: block;
+      width: 100%;
+      min-height: 45px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      color: var(--app-text);
+      background: color-mix(in srgb, var(--app-bg, #0B0E14) 78%, transparent);
+      font-size: 12px;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .field::placeholder { color: var(--app-muted); opacity: .8; }
+    .field:focus { border-color: rgba(129,190,255,.65); box-shadow: 0 0 0 3px rgba(81,157,245,.1); }
+    textarea.field { min-height: 92px; resize: vertical; }
+    .submit { width: 100%; margin-top: 13px; }
+    .form-note { margin: 10px 0 0; color: var(--app-muted); font-size: 9px; line-height: 1.5; }
+    .form-status { min-height: 17px; margin: 9px 0 0; color: var(--accent); font-size: 10px; line-height: 1.5; }
+    .success-screen { position: relative; overflow: hidden; padding: 28px 8px 8px; text-align: center; }
+    .success-glow { position: absolute; top: 0; left: 50%; width: 180px; height: 180px; transform: translateX(-50%); border-radius: 50%; background: rgba(223,255,0,.1); filter: blur(42px); pointer-events: none; }
+    .success-icon { position: relative; display: grid; width: 68px; height: 68px; margin: 0 auto 18px; place-items: center; border: 1px solid rgba(223,255,0,.55); border-radius: 22px; color: var(--accent); background: rgba(223,255,0,.08); box-shadow: 0 0 32px rgba(223,255,0,.16); font-size: 29px; }
+    .success-screen h2 { position: relative; margin: 0 auto 10px; font-size: clamp(23px,6vw,30px); font-weight: 850; letter-spacing: -.05em; }
+    .success-screen p { position: relative; max-width: 340px; margin: 0 auto; color: var(--app-muted); font-size: 12px; line-height: 1.65; }
+    .success-reward { margin: 20px auto 0 !important; padding: 15px; border: 1px solid rgba(223,255,0,.2); border-radius: 15px; color: #F4F6FA !important; background: rgba(223,255,0,.055); }
+    .success-screen .primary { position: relative; margin-top: 19px; }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 50;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      background: color-mix(in srgb, var(--app-bg, #0B0E14) 84%, transparent);
+      box-shadow: 0 -10px 35px rgba(0,0,0,.2);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .tab {
+      display: flex;
+      min-height: 48px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 12px;
+      color: var(--app-muted);
+      font-size: 9px;
+      font-weight: 750;
+      transition: color .16s ease, background .16s ease;
+    }
+
+    .tab svg { width: 18px; height: 18px; }
+    .tab.active { color: var(--accent); background: rgba(223,255,0,.07); }
+    .tab { transform: translateZ(0); }
+    .footer { padding: 22px 16px 7px; color: var(--app-muted); text-align: center; font-size: 9px; }
+    .footer strong { color: var(--app-text); }
+
+    .app-screen[hidden] { display: none !important; }
+    .tg-main-button-visible body { padding-bottom: calc(156px + env(safe-area-inset-bottom)); }
+    .tg-main-button-visible .bottom-nav { bottom: calc(70px + env(safe-area-inset-bottom)); }
+
+    .reveal { opacity: 1; transform: none; }
+    .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .48s ease, transform .48s ease; }
+    .js .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (min-width: 640px) {
+      .wrap { width: min(100% - 48px, 560px); }
+      .topbar { padding-inline: max(24px, calc((100vw - 560px) / 2)); }
+      .hero { padding: 32px 28px; }
+      .service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .service-card { padding: 15px; }
+      .service-card h3 { min-height: 38px; }
+      .service-card p { min-height: 72px; }
+      .process-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .step-card { display: block; min-height: 132px; padding: 16px; }
+      .step-num { margin-bottom: 12px; }
+      .lead-card { padding: 25px; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid .full { grid-column: 1 / -1; }
+      .quiz-options { gap: 11px; }
+      .quiz-choice { min-height: 82px; padding: 14px; }
+    }
+
+    @keyframes loader-pulse { 0%,100% { transform: scale(1); box-shadow: 0 0 24px rgba(223,255,0,.13), inset 0 0 14px rgba(223,255,0,.08); } 50% { transform: scale(1.06); box-shadow: 0 0 38px rgba(223,255,0,.25), inset 0 0 20px rgba(223,255,0,.13); } }
+    @keyframes load-progress { to { width: 100%; } }
+    @keyframes icon-wiggle { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-6deg) translateY(-1px); } 70% { transform: rotate(6deg); } }
+    @keyframes step-enter { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    .step-enter { animation: step-enter .32s ease both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .js .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Загрузка Azat Digital">
+    <div class="preloader-inner">
+      <div class="preloader-mark" aria-hidden="true">A<span style="color:#F4F6FA">D</span></div>
+      <p class="preloader-name">AZAT DIGITAL</p>
+      <div class="preloader-track" aria-hidden="true"><div class="preloader-progress"></div></div>
+    </div>
+  </div>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Azat Digital — главная">
+        <span class="brand-icon">A<span style="color:var(--app-text)">D</span></span>
+        <span>
+          <span class="brand-name">Azat Digital</span>
+          <span class="brand-sub">WEB · AUTOMATION · CRM</span>
+        </span>
+      </a>
+      <button class="contact-top" type="button" data-view-link="#lead">Связаться <span aria-hidden="true">↗</span></button>
+    </header>
+
+    <main class="main wrap">
+      <section id="home" class="hero app-screen reveal" data-screen="home">
+        <span class="hero-kicker">Цифровые решения для бизнеса</span>
+        <h1>Сайты и автоматизация, <span class="accent-text">которые приводят к заявкам</span></h1>
+        <p class="hero-copy">Я Азат, веб-разработчик и digital-специалист. Создаю сайты, Telegram-ботов, мини-приложения и CRM — чтобы клиентам было легко обратиться, а заявки не терялись в переписке.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#lead">Обсудить проект <span aria-hidden="true">↗</span></a>
+          <a class="secondary" href="#services">Мои услуги <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="trust-row">
+          <span><i class="trust-dot"></i> Современные ИИ-инструменты</span>
+          <span><i class="trust-dot"></i> Понятный процесс и стоимость</span>
+        </div>
+      </section>
+
+      <div class="app-screen" data-screen="services" id="services-screen" hidden>
+      <section id="services" class="section">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Что можно делегировать</span>
+            <h2 class="section-title">Инструменты для роста</h2>
+          </div>
+          <p class="section-note">Выберем решение под вашу задачу</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card reveal">
+            <div class="service-top">
+              <span class="service-icon">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8M12 17v4M7.5 9h9M7.5 12h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+              <span class="service-number">01</span>
+            </div>
+            <p class="service-tag">Привлечение</p>
+            <h3>Сайты под ключ</h3>
+            <p>Представьте услуги и дайте клиенту понятный путь от первого просмотра до заявки.</p>
+            <a class="discuss-link" href="#lead">Обсудить <span>↗</span></a>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-top">
+              <span class="service-icon">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.4a7.4 7.4 0 0 1-7.7 7.4 8.2 8.2 0 0 1-3.4-.8L4 19l1.2-4.1a7 7 0 0 1-1.1-3.6A7.4 7.4 0 0 1 11.8 4h.5a7.4 7.4 0 0 1 7.7 7.1v.3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+              </span>
+              <span class="service-number">02</span>
+            </div>
+            <p class="service-tag">Автоматизация</p>
+            <h3>Telegram-боты</h3>
+            <p>Принимайте заявки, записывайте клиентов и отвечайте на частые вопросы без рутины.</p>
+            <a class="discuss-link" href="#lead">Обсудить <span>↗</span></a>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-top">
+              <span class="service-icon">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 17h7M17 13.5v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </span>
+              <span class="service-number">03</span>
+            </div>
+            <p class="service-tag">Управление</p>
+            <h3>Мини-приложения и CRM</h3>
+            <p>Соберите клиентов, статусы и задачи в одном интерфейсе — больше контроля над процессами.</p>
+            <a class="discuss-link" href="#lead">Обсудить <span>↗</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section id="process" class="section">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Без сложных этапов</span>
+            <h2 class="section-title">Просто понять. Легко начать.</h2>
+          </div>
+        </div>
+        <div class="process-list">
+          <article class="step-card reveal">
+            <span class="step-num">01</span>
+            <div><h3>Обсуждаем задачу</h3><p>Уточняем цель, аудиторию и формат решения.</p></div>
+          </article>
+          <article class="step-card reveal">
+            <span class="step-num">02</span>
+            <div><h3>Разрабатываем решение</h3><p>Создаю инструмент по согласованной структуре.</p></div>
+          </article>
+          <article class="step-card reveal">
+            <span class="step-num">03</span>
+            <div><h3>Готовим к запуску</h3><p>Финализирую детали и передаю готовый проект.</p></div>
+          </article>
+        </div>
+      </section>
+      </div>
+
+      <section id="lead" class="section app-screen" data-screen="lead" hidden>
+        <div class="lead-card reveal" id="quiz-card">
+          <span class="eyebrow">Контакты</span>
+          <h2>Есть задача? Давайте найдём для неё решение.</h2>
+          <p class="lead-intro">Ответьте на три коротких вопроса — так я подготовлюсь к разговору и предложу подходящий формат.</p>
+
+          <div class="quiz-meta"><span id="quiz-step-label">Шаг 1 из 3</span><span id="quiz-step-hint">Выберите направление</span></div>
+          <div class="quiz-progress" role="progressbar" aria-label="Прогресс квиза" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><div id="quiz-progress-fill" class="quiz-progress-fill"></div></div>
+
+          <form id="lead-form" novalidate>
+            <div class="quiz-step" data-step="1">
+              <h3 class="quiz-question">Какая у вас задача?</h3>
+              <div class="quiz-options" role="group" aria-label="Выберите направление">
+                <button class="quiz-choice" type="button" data-task="Сайт">
+                  <span class="quiz-choice-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8M12 17v4M7 9h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                  <span class="quiz-choice-label">Сайт<span class="quiz-choice-note">Привлечь заявки</span></span>
+                </button>
+                <button class="quiz-choice" type="button" data-task="Telegram-бот">
+                  <span class="quiz-choice-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m21 3-7.1 18-3.8-7.1L3 10.1 21 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m10.1 13.9 4.2-4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                  <span class="quiz-choice-label">Бот<span class="quiz-choice-note">Автоматизировать общение</span></span>
+                </button>
+                <button class="quiz-choice" type="button" data-task="CRM">
+                  <span class="quiz-choice-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h3M8 16h8m2-4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                  <span class="quiz-choice-label">CRM<span class="quiz-choice-note">Собрать заявки в систему</span></span>
+                </button>
+                <button class="quiz-choice" type="button" data-task="Автоматизация">
+                  <span class="quiz-choice-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                  <span class="quiz-choice-label">Автоматизация<span class="quiz-choice-note">Убрать ручную рутину</span></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="quiz-step" data-step="2" hidden>
+              <h3 class="quiz-question">Какой бюджет вы планируете?</h3>
+              <div class="quiz-options" role="group" aria-label="Выберите бюджет">
+                <button class="quiz-choice" type="button" data-budget="До 30 000 ₽"><span class="quiz-choice-label">До 30 000 ₽<span class="quiz-choice-note">Стартовый объём</span></span></button>
+                <button class="quiz-choice" type="button" data-budget="30 000–70 000 ₽"><span class="quiz-choice-label">30 000–70 000 ₽<span class="quiz-choice-note">Несколько задач</span></span></button>
+                <button class="quiz-choice" type="button" data-budget="От 70 000 ₽"><span class="quiz-choice-label">От 70 000 ₽<span class="quiz-choice-note">Комплексное решение</span></span></button>
+                <button class="quiz-choice" type="button" data-budget="Нужно обсудить"><span class="quiz-choice-label">Нужно обсудить<span class="quiz-choice-note">Помогите оценить задачу</span></span></button>
+              </div>
+              <div class="quiz-controls"><button class="quiz-back" type="button" data-quiz-back>← Назад</button><span class="text-xs" style="color:var(--app-muted)">Можно выбрать ориентир</span></div>
+            </div>
+
+            <div class="quiz-step" data-step="3" hidden>
+              <h3 class="quiz-question">Как с вами связаться?</h3>
+              <div class="form-grid">
+                <label>
+                  <span class="field-label">Имя</span>
+                  <input class="field" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться?" maxlength="100" required>
+                </label>
+                <label>
+                  <span class="field-label">Телефон или Telegram</span>
+                  <input class="field" name="contact" type="text" autocomplete="tel" placeholder="+7 или @username" maxlength="100" required>
+                </label>
+                <label class="full">
+                  <span class="field-label">Пара слов о задаче <span style="color:var(--app-muted);font-weight:500">· необязательно</span></span>
+                  <textarea class="field" name="message" placeholder="Что хотите запустить или улучшить?" maxlength="1200"></textarea>
+                </label>
+              </div>
+              <div class="quiz-controls">
+                <button class="quiz-back" type="button" data-quiz-back>← Назад</button>
+                <button id="submit-button" class="primary" type="submit">Получить аудит <span aria-hidden="true">↗</span></button>
+              </div>
+              <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+              <p id="form-note" class="form-note">Бесплатный аудит воронки — подарок за прохождение квиза. Данные будут переданы боту Azat Digital в Telegram.</p>
+            </div>
+          </form>
+
+          <div id="success-screen" class="success-screen" role="status" aria-live="polite" hidden>
+            <div class="success-glow" aria-hidden="true"></div>
+            <div class="success-icon" aria-hidden="true">✓</div>
+            <h2>Заявка принята! 🎉</h2>
+            <p>Спасибо за ответы — я свяжусь с вами, чтобы обсудить следующий шаг.</p>
+            <p class="success-reward"><strong>Ваш подарок:</strong> бесплатный аудит текущей воронки продаж.</p>
+            <button class="primary" type="button" data-view-link="#home">Вернуться на главную</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <strong>Azat Digital</strong> · сайты · автоматизация · цифровые продукты
+      </footer>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Нижняя навигация" role="tablist">
+      <a class="tab active" href="#home" data-tab="home" role="tab" aria-selected="true" aria-current="page" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.2v-6.2H9.7V21H4.5a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        Главная
+      </a>
+      <a class="tab" href="#services" data-tab="services" role="tab" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>
+        Услуги
+      </a>
+      <a class="tab" href="#lead" data-tab="lead" role="tab" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5h-7L5 20v-4.4a2.5 2.5 0 0 1-1-2.1v-8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 8h8M8 11.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Заявка
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    document.documentElement.classList.add("js");
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const root = document.documentElement;
+    const statusNode = document.getElementById("form-status");
+    const submitButton = document.getElementById("submit-button");
+    const quizForm = document.getElementById("lead-form");
+    const successScreen = document.getElementById("success-screen");
+    const preloader = document.getElementById("preloader");
+    const formNote = document.getElementById("form-note");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const screens = Array.from(document.querySelectorAll("[data-screen]"));
+    const tabs = Array.from(document.querySelectorAll("[data-tab]"));
+    const screenIds = ["home", "services", "lead"];
+    const answers = { task: "", budget: "" };
+    let currentView = "home";
+    let quizStep = 1;
+
+    function hidePreloader() {
+      if (!preloader) return;
+      preloader.classList.add("done");
+      window.setTimeout(function () { preloader.remove(); }, 400);
+    }
+
+    window.setTimeout(hidePreloader, 760);
+
+    function applyTelegramTheme() {
+      if (!tg) return;
+      const params = tg.themeParams || {};
+      const colors = {
+        bg_color: "--tg-theme-bg-color",
+        text_color: "--tg-theme-text-color",
+        hint_color: "--tg-theme-hint-color",
+        link_color: "--tg-theme-link-color",
+        button_color: "--tg-theme-button-color",
+        button_text_color: "--tg-theme-button-text-color",
+        secondary_bg_color: "--tg-theme-secondary-bg-color"
+      };
+      Object.keys(colors).forEach(function (key) {
+        if (params[key]) root.style.setProperty(colors[key], params[key]);
+      });
+      root.dataset.colorScheme = tg.colorScheme || "dark";
+      const headerColor = params.header_bg_color || params.bg_color || "#0B0E14";
+      const backgroundColor = params.bg_color || "#0B0E14";
+      if (typeof tg.setHeaderColor === "function") tg.setHeaderColor(headerColor);
+      if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor(backgroundColor);
+      if (typeof tg.setBottomBarColor === "function" && params.bottom_bar_bg_color) {
+        tg.setBottomBarColor(params.bottom_bar_bg_color);
+      }
+    }
+
+    function haptic() {
+      try {
+        if (tg && tg.HapticFeedback && typeof tg.HapticFeedback.impactOccurred === "function") {
+          tg.HapticFeedback.impactOccurred("light");
+        }
+      } catch (error) {
+        // Haptics may be unavailable in older Telegram clients.
+      }
+    }
+
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("button, .tab, .service-card, .step-card, a.primary, a.secondary, .discuss-link")) haptic();
+    }, true);
+
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+      } catch (error) {
+        // Continue as a responsive web page if Telegram APIs are limited.
+      }
+      applyTelegramTheme();
+      if (typeof tg.onEvent === "function") tg.onEvent("themeChanged", applyTelegramTheme);
+    } else {
+      root.dataset.colorScheme = "dark";
+    }
+
+    if (!tg || typeof tg.sendData !== "function") {
+      formNote.textContent = "Для отправки заявки откройте Mini App через кнопку бота в Telegram. Бесплатный аудит воронки — подарок за прохождение квиза.";
+    }
+
+    function updateTabs(viewId) {
+      tabs.forEach(function (tab) {
+        const active = tab.dataset.tab === viewId;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        if (active) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
+      });
+    }
+
+    function updateTelegramButtons() {
+      if (!tg) return;
+      const mainButton = tg.MainButton;
+      if (mainButton) {
+        if (currentView === "lead") {
+          if (typeof mainButton.hide === "function") mainButton.hide();
+          root.classList.remove("tg-main-button-visible");
+        } else {
+          const params = { text: "Обсудить проект", color: "#DFFF00", text_color: "#111408", is_active: true, is_visible: true };
+          if (typeof mainButton.setParams === "function") mainButton.setParams(params);
+          else {
+            if (typeof mainButton.setText === "function") mainButton.setText(params.text);
+            if (typeof mainButton.setColor === "function") mainButton.setColor(params.color);
+            if (typeof mainButton.setTextColor === "function") mainButton.setTextColor(params.text_color);
+          }
+          if (typeof mainButton.show === "function") mainButton.show();
+          root.classList.add("tg-main-button-visible");
+        }
+      }
+
+      const backButton = tg.BackButton;
+      if (backButton) {
+        const shouldShow = currentView !== "home";
+        if (shouldShow && typeof backButton.show === "function") backButton.show();
+        if (!shouldShow && typeof backButton.hide === "function") backButton.hide();
+      }
+    }
+
+    function setCurrentView(viewId, options) {
+      const config = options || {};
+      const nextView = screenIds.includes(viewId) ? viewId : "home";
+      currentView = nextView;
+      screens.forEach(function (screen) {
+        const active = screen.dataset.screen === nextView;
+        screen.hidden = !active;
+        screen.setAttribute("aria-hidden", String(!active));
+      });
+      updateTabs(nextView);
+      updateTelegramButtons();
+
+      if (config.history !== false && location.hash !== "#" + nextView) {
+        try { history.pushState({ screen: nextView }, "", "#" + nextView); } catch (error) {}
+      }
+
+      if (config.scroll !== false) window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      const activeScreen = screens.find(function (screen) { return screen.dataset.screen === nextView; });
+      if (activeScreen && window.gsap && !reducedMotion) {
+        window.gsap.fromTo(activeScreen, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .32, ease: "power2.out", clearProps: "transform" });
+      } else if (activeScreen && !reducedMotion) {
+        activeScreen.classList.remove("step-enter");
+        void activeScreen.offsetWidth;
+        activeScreen.classList.add("step-enter");
+      }
+      if (activeScreen && config.focus !== false && config.scroll !== false) {
+        const heading = activeScreen.querySelector("h1, h2");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function viewForHash(hash) {
+      if (hash === "services" || hash === "process") return "services";
+      if (hash === "lead") return "lead";
+      return "home";
+    }
+
+    document.addEventListener("click", function (event) {
+      const viewControl = event.target.closest("[data-view-link]");
+      const tab = event.target.closest("[data-tab]");
+      const anchor = event.target.closest('a[href^="#"]');
+      if (tab) {
+        event.preventDefault();
+        setCurrentView(tab.dataset.tab);
+        return;
+      }
+      if (viewControl) {
+        event.preventDefault();
+        setCurrentView(viewForHash((viewControl.dataset.viewLink || "#home").slice(1)));
+        return;
+      }
+      if (!anchor) return;
+      const targetId = anchor.getAttribute("href").slice(1);
+      if (screenIds.includes(targetId)) {
+        event.preventDefault();
+        setCurrentView(targetId);
+      } else {
+        const target = document.getElementById(targetId);
+        if (target) {
+          event.preventDefault();
+          setCurrentView(viewForHash(targetId));
+          window.setTimeout(function () { target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" }); }, 20);
+        }
+      }
+    });
+
+    window.addEventListener("popstate", function () {
+      setCurrentView(viewForHash(location.hash.slice(1)), { history: false, scroll: true });
+    });
+
+    if (tg && tg.MainButton && typeof tg.MainButton.onClick === "function") {
+      tg.MainButton.onClick(function () { haptic(); setCurrentView("lead"); });
+    }
+
+    if (tg && tg.BackButton && typeof tg.BackButton.onClick === "function") {
+      tg.BackButton.onClick(function () {
+        if (currentView === "lead" && quizStep > 1) {
+          setQuizStep(quizStep - 1);
+          return;
+        }
+        setCurrentView("home");
+      });
+    }
+
+    const stepPanels = Array.from(document.querySelectorAll(".quiz-step"));
+    const progressFill = document.getElementById("quiz-progress-fill");
+    const progressBar = document.querySelector(".quiz-progress[role='progressbar']");
+    const stepLabel = document.getElementById("quiz-step-label");
+    const stepHint = document.getElementById("quiz-step-hint");
+    const stepHints = ["Выберите направление", "Задайте ориентир", "Оставьте контакт"];
+
+    function setQuizStep(nextStep, animate) {
+      quizStep = Math.max(1, Math.min(3, nextStep));
+      stepPanels.forEach(function (panel) { panel.hidden = Number(panel.dataset.step) !== quizStep; });
+      stepLabel.textContent = "Шаг " + quizStep + " из 3";
+      stepHint.textContent = stepHints[quizStep - 1];
+      progressFill.style.width = (quizStep / 3 * 100) + "%";
+      progressBar.setAttribute("aria-valuenow", String(quizStep));
+      const currentPanel = stepPanels.find(function (panel) { return Number(panel.dataset.step) === quizStep; });
+      const heading = currentPanel && currentPanel.querySelector(".quiz-question");
+      if (animate !== false && currentPanel) {
+        if (window.gsap && !reducedMotion) {
+          window.gsap.fromTo(currentPanel, { autoAlpha: 0, x: 16 }, { autoAlpha: 1, x: 0, duration: .3, ease: "power2.out", clearProps: "transform" });
+        } else if (!reducedMotion) {
+          currentPanel.classList.remove("step-enter");
+          void currentPanel.offsetWidth;
+          currentPanel.classList.add("step-enter");
+        }
+      }
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
+      updateTelegramButtons();
+    }
+
+    document.querySelectorAll("[data-task]").forEach(function (button) {
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", function () {
+        answers.task = button.dataset.task;
+        document.querySelectorAll("[data-task]").forEach(function (option) {
+          const selected = option === button;
+          option.classList.toggle("selected", selected);
+          option.setAttribute("aria-pressed", String(selected));
+        });
+        window.setTimeout(function () { setQuizStep(2); }, 100);
+      });
+    });
+
+    document.querySelectorAll("[data-budget]").forEach(function (button) {
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", function () {
+        answers.budget = button.dataset.budget;
+        document.querySelectorAll("[data-budget]").forEach(function (option) {
+          const selected = option === button;
+          option.classList.toggle("selected", selected);
+          option.setAttribute("aria-pressed", String(selected));
+        });
+        window.setTimeout(function () { setQuizStep(3); }, 100);
+      });
+    });
+
+    document.querySelectorAll("[data-quiz-back]").forEach(function (button) {
+      button.addEventListener("click", function () { setQuizStep(quizStep - 1); });
+    });
+
+    function showSuccess(isTelegram) {
+      document.querySelector(".quiz-meta").hidden = true;
+      document.querySelector(".quiz-progress").hidden = true;
+      quizForm.hidden = true;
+      successScreen.hidden = false;
+      successScreen.querySelector("h2").textContent = isTelegram ? "Заявка принята! 🎉" : "Квиз пройден! 🎉";
+      successScreen.querySelector("p").textContent = isTelegram
+        ? "Спасибо за ответы — я свяжусь с вами, чтобы обсудить следующий шаг."
+        : "Для отправки заявки откройте Mini App через кнопку бота в Telegram.";
+      if (window.gsap && !reducedMotion) {
+        window.gsap.fromTo(successScreen.children, { autoAlpha: 0, y: 16, scale: .98 }, { autoAlpha: 1, y: 0, scale: 1, duration: .5, stagger: .08, ease: "back.out(1.5)" });
+      } else if (!reducedMotion) {
+        successScreen.classList.add("step-enter");
+      }
+      if (isTelegram) window.setTimeout(function () { successScreen.scrollIntoView({ behavior: "smooth", block: "center" }); }, 20);
+    }
+
+    quizForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      statusNode.textContent = "";
+      const formData = new FormData(quizForm);
+      const data = {
+        type: "azat_digital_lead",
+        task: answers.task,
+        budget: answers.budget,
+        name: String(formData.get("name") || "").trim(),
+        contact: String(formData.get("contact") || "").trim(),
+        message: String(formData.get("message") || "").trim(),
+        submitted_at: new Date().toISOString()
+      };
+
+      if (!data.task || !data.budget) {
+        statusNode.textContent = "Сначала выберите задачу и бюджет.";
+        setQuizStep(data.task ? 2 : 1);
+        return;
+      }
+      if (!data.name || !data.contact) {
+        statusNode.textContent = "Введите имя и контакт для связи.";
+        const missingField = quizForm.querySelector("[name='name']:invalid, [name='contact']:invalid");
+        if (missingField) missingField.focus();
+        return;
+      }
+
+      const canSend = Boolean(tg && typeof tg.sendData === "function");
+      showSuccess(canSend);
+      if (!canSend) return;
+
+      submitButton.disabled = true;
+      try {
+        window.setTimeout(function () {
+          try {
+            tg.sendData(JSON.stringify(data));
+          } catch (error) {
+            successScreen.querySelector("h2").textContent = "Квиз готов, но заявка не отправилась";
+            successScreen.querySelector("p").textContent = "Попробуйте пройти Mini App ещё раз из чата с ботом.";
+          }
+        }, 1200);
+      } catch (error) {
+        statusNode.textContent = "Не удалось отправить заявку. Попробуйте ещё раз.";
+      }
+    });
+
+    function loadGsap() {
+      if (window.gsap) return Promise.resolve(true);
+      return new Promise(function (resolve) {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js";
+        script.async = true;
+        script.onload = function () { resolve(Boolean(window.gsap)); };
+        script.onerror = function () { resolve(false); };
+        document.head.appendChild(script);
+      });
+    }
+
+    function revealElement(element, observer) {
+      if (element.dataset.revealed === "true") return;
+      const group = element.matches(".service-card, .step-card")
+        ? Array.from(element.parentElement.children).filter(function (item) { return item.matches(".reveal"); })
+        : [element];
+      group.forEach(function (item) {
+        item.dataset.revealed = "true";
+        observer.unobserve(item);
+      });
+      if (window.gsap && !reducedMotion) {
+        window.gsap.fromTo(group, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .52, stagger: .09, ease: "power3.out", clearProps: "transform" });
+      } else {
+        group.forEach(function (item) { item.classList.add("visible"); });
+      }
+    }
+
+    if (reducedMotion) {
+      document.querySelectorAll(".reveal").forEach(function (item) { item.classList.add("visible"); });
+    } else if ("IntersectionObserver" in window) {
+      const revealObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) revealElement(entry.target, observer);
+        });
+      }, { threshold: .12 });
+      document.querySelectorAll(".reveal").forEach(function (item) { revealObserver.observe(item); });
+    } else {
+      document.querySelectorAll(".reveal").forEach(function (item) { item.classList.add("visible"); });
+    }
+
+    loadGsap();
+
+    const initialView = viewForHash(location.hash.slice(1));
+    setCurrentView(initialView, { history: false, scroll: false });
+    setQuizStep(1, false);
+  </script>
+</body>
+</html>
+
+
