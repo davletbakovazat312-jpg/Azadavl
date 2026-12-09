@@ -13,3 +13,6 @@
 !/telegram-mini-app/bot.py
 !/telegram-mini-app/requirements.txt
 !/telegram-mini-app/.env.example
+!/telegram-mini-app/privacy.html
+!/telegram-mini-app/Dockerfile
+!/telegram-mini-app/.dockerignore
