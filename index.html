@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070910">
+  <meta name="description" content="Азат — веб-разработчик и digital-специалист. Создаю сайты, Telegram-ботов, мини-приложения и CRM для малого бизнеса и экспертов.">
+  <title>Azat Digital — сайты и автоматизация для бизнеса</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --space: #070910;
+      --surface: #101522;
+      --surface-light: #151b2a;
+      --ink: #f5f7fb;
+      --muted: #9da8bb;
+      --line: rgba(224, 232, 255, .12);
+      --yellow: #f6ef00;
+      --blue: #49b9ff;
+      --violet: #9d68ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 104px;
+      background: var(--space);
+    }
+
+    body {
+      position: relative;
+      min-width: 320px;
+      margin: 0;
+      overflow-x: hidden;
+      isolation: isolate;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 82% 7%, rgba(68, 61, 176, .18), transparent 28rem),
+        radial-gradient(ellipse at 5% 34%, rgba(19, 100, 147, .12), transparent 34rem),
+        linear-gradient(180deg, #070910 0%, #090c15 48%, #070910 100%);
+      font-family: "Manrope", Arial, sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      opacity: .36;
+      background-image:
+        radial-gradient(1px 1px at 18px 34px, rgba(255,255,255,.82) 99%, transparent),
+        radial-gradient(1.5px 1.5px at 105px 82px, rgba(122,196,255,.8) 99%, transparent),
+        radial-gradient(1px 1px at 177px 159px, rgba(255,255,255,.72) 99%, transparent);
+      background-size: 210px 210px, 280px 280px, 340px 340px;
+      animation: star-drift 90s linear infinite;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    ::selection { color: #080910; background: var(--yellow); }
+
+    :focus-visible {
+      outline: 2px solid var(--yellow);
+      outline-offset: 4px;
+    }
+
+    .font-display { font-family: "Space Grotesk", "Manrope", sans-serif; }
+    .section-shell { width: min(100% - 2.5rem, 1180px); margin-inline: auto; }
+    .section-pad { padding-block: clamp(5rem, 10vw, 8.5rem); }
+
+    .glass {
+      border: 1px solid var(--line);
+      background: rgba(13, 17, 28, .74);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .header-shell {
+      border: 1px solid rgba(225, 233, 255, .10);
+      background: rgba(7, 9, 16, .78);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .23);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .brand-mark {
+      position: relative;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid rgba(246,239,0,.7);
+      border-radius: 50%;
+      color: var(--yellow);
+      background: radial-gradient(circle at 30% 24%, rgba(246,239,0,.2), rgba(16,21,34,.5) 62%);
+      box-shadow: inset 0 0 18px rgba(246,239,0,.12), 0 0 22px rgba(246,239,0,.08);
+    }
+
+    .nav-link {
+      position: relative;
+      color: rgba(245,247,251,.72);
+      transition: color .2s ease;
+    }
+
+    .nav-link::after {
+      position: absolute;
+      right: 0;
+      bottom: -7px;
+      left: 0;
+      height: 1px;
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left;
+      background: var(--yellow);
+      transition: transform .22s ease;
+    }
+
+    .nav-link:hover { color: white; }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    .button-primary {
+      border: 1px solid rgba(255,255,255,.15);
+      color: #090a0d;
+      background: linear-gradient(115deg, #fbf400, #ffe45c);
+      box-shadow: 0 8px 28px rgba(246,239,0,.2);
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    .button-primary:hover {
+      transform: translateY(-2px);
+      filter: saturate(1.12);
+      box-shadow: 0 12px 38px rgba(246,239,0,.34);
+    }
+
+    .button-secondary {
+      border: 1px solid rgba(215,228,255,.2);
+      color: #f5f7fb;
+      background: rgba(255,255,255,.045);
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+
+    .button-secondary:hover {
+      transform: translateY(-2px);
+      border-color: rgba(73,185,255,.55);
+      background: rgba(73,185,255,.08);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      color: rgba(223,231,247,.72);
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 26px;
+      height: 1px;
+      content: "";
+      background: var(--yellow);
+      box-shadow: 0 0 12px rgba(246,239,0,.7);
+    }
+
+    .text-gradient {
+      color: var(--yellow);
+      background: linear-gradient(95deg, #fff91a 8%, #a9eaff 72%, #c1a4ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-art {
+      position: relative;
+      min-height: 490px;
+      isolation: isolate;
+    }
+
+    .hero-art::before {
+      position: absolute;
+      z-index: -2;
+      top: 9%;
+      left: 8%;
+      width: 80%;
+      aspect-ratio: 1;
+      content: "";
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(97,77,197,.22), rgba(27,65,112,.1) 43%, transparent 70%);
+      filter: blur(16px);
+    }
+
+    .planet {
+      position: absolute;
+      top: 14%;
+      left: 17%;
+      width: min(66%, 340px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(173,190,255,.32);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 31% 26%, rgba(152,226,255,.84) 0%, rgba(85,118,219,.82) 9%, transparent 26%),
+        radial-gradient(ellipse at 67% 67%, rgba(147,72,211,.9) 0%, rgba(72,49,139,.8) 25%, transparent 47%),
+        radial-gradient(circle at 38% 38%, #203e76, #10182f 58%, #090e1b 77%);
+      box-shadow: inset -26px -22px 54px rgba(0,0,0,.62), inset 12px 7px 35px rgba(131,207,255,.21), 0 0 48px rgba(74,114,234,.18);
+      animation: planet-float 8s ease-in-out infinite;
+    }
+
+    .planet::after {
+      position: absolute;
+      inset: 16% -16%;
+      content: "";
+      transform: rotate(-23deg);
+      border: 1px solid rgba(132,207,255,.44);
+      border-radius: 50%;
+      box-shadow: 0 0 16px rgba(73,185,255,.1);
+    }
+
+    .orbit {
+      position: absolute;
+      top: 4%;
+      left: 2%;
+      width: 93%;
+      aspect-ratio: 1;
+      transform: rotate(-17deg);
+      border: 1px solid rgba(209,220,255,.13);
+      border-radius: 50%;
+    }
+
+    .orbit::after {
+      position: absolute;
+      top: 12%;
+      right: 8%;
+      width: 8px;
+      height: 8px;
+      content: "";
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 18px 4px rgba(246,239,0,.45);
+    }
+
+    .portrait-frame {
+      position: absolute;
+      z-index: 2;
+      right: 4%;
+      bottom: 8%;
+      width: clamp(142px, 17vw, 190px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      isolation: isolate;
+      animation: portrait-drift 7s ease-in-out infinite;
+    }
+
+    .portrait-orbit {
+      position: absolute;
+      z-index: -1;
+      inset: -12%;
+      content: "";
+      border: 1px solid rgba(174,207,255,.42);
+      border-left-color: rgba(73,185,255,.12);
+      border-right-color: rgba(157,104,255,.12);
+      border-radius: 50%;
+      box-shadow: 0 0 22px rgba(73,185,255,.13);
+      transform: rotateX(67deg) rotate(-24deg);
+      animation: orbit-turn 18s linear infinite;
+    }
+
+    .portrait-orbit::after {
+      position: absolute;
+      top: 50%;
+      right: 4%;
+      width: 9px;
+      height: 9px;
+      content: "";
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 18px 4px rgba(246,239,0,.5);
+    }
+
+    .portrait-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(235,241,255,.62);
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      box-shadow: 0 18px 55px rgba(0,0,0,.42), 0 0 40px rgba(73,185,255,.22);
+    }
+
+    .portrait-label {
+      position: absolute;
+      z-index: 3;
+      right: -2%;
+      bottom: 0;
+      padding: .5rem .85rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: rgba(245,247,251,.86);
+      background: rgba(10,13,22,.86);
+      font-size: .68rem;
+      letter-spacing: .08em;
+    }
+
+    .float-chip {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      padding: .7rem .9rem;
+      border: 1px solid rgba(222,232,255,.15);
+      border-radius: 14px;
+      color: rgba(245,247,251,.92);
+      background: rgba(11,15,25,.75);
+      box-shadow: 0 14px 36px rgba(0,0,0,.25);
+      backdrop-filter: blur(12px);
+      font-size: .76rem;
+      animation: chip-float 6s ease-in-out infinite;
+    }
+
+    .float-chip.one { top: 15%; right: 0; }
+    .float-chip.two { bottom: 15%; left: 0; animation-delay: -2.6s; }
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 12px rgba(246,239,0,.65);
+    }
+
+    .service-card,
+    .step-card,
+    .project-card,
+    .about-panel {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(20,26,41,.82), rgba(12,16,27,.88));
+      box-shadow: 0 20px 55px rgba(0,0,0,.14);
+      transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease, background .24s ease;
+    }
+
+    .service-card:hover,
+    .step-card:hover,
+    .project-card:hover,
+    .about-panel:hover {
+      transform: translateY(-5px);
+      border-color: rgba(125,161,255,.36);
+      background: linear-gradient(145deg, rgba(25,33,53,.94), rgba(13,18,31,.96));
+      box-shadow: 0 25px 65px rgba(0,0,0,.28), 0 0 28px rgba(73,185,255,.06);
+    }
+
+    .icon-box {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      border: 1px solid rgba(73,185,255,.21);
+      border-radius: 15px;
+      color: #b7e7ff;
+      background: linear-gradient(145deg, rgba(73,185,255,.16), rgba(157,104,255,.13));
+      box-shadow: inset 0 0 22px rgba(73,185,255,.05);
+    }
+
+    .step-card { position: relative; overflow: hidden; }
+    .step-card::after {
+      position: absolute;
+      right: -32px;
+      bottom: -50px;
+      width: 130px;
+      height: 130px;
+      content: "";
+      border-radius: 50%;
+      background: rgba(73,185,255,.08);
+      filter: blur(20px);
+    }
+
+    .step-number {
+      color: var(--yellow);
+      text-shadow: 0 0 24px rgba(246,239,0,.18);
+    }
+
+    .project-card { overflow: hidden; }
+    .project-art {
+      position: relative;
+      min-height: 235px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 80% 10%, rgba(73,185,255,.22), transparent 38%),
+        linear-gradient(145deg, #151c31, #0c101a);
+    }
+
+    .project-art::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      opacity: .32;
+      background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    .mock-window {
+      position: absolute;
+      overflow: hidden;
+      border: 1px solid rgba(238,244,255,.2);
+      border-radius: 12px;
+      background: rgba(9,12,20,.89);
+      box-shadow: 0 20px 42px rgba(0,0,0,.4);
+      transition: transform .45s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .project-card:hover .mock-window { transform: translateY(-5px) rotate(-1deg) scale(1.025); }
+    .mock-top { display: flex; height: 23px; align-items: center; gap: 4px; padding-inline: 9px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .mock-top i { width: 5px; height: 5px; border-radius: 50%; background: rgba(245,247,251,.28); }
+
+    .course-window { top: 24px; left: 12%; width: 76%; height: 190px; transform: rotate(-3deg); }
+    .course-content { display: grid; height: calc(100% - 23px); grid-template-columns: 1.1fr .9fr; gap: 8px; padding: 14px; }
+    .course-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; }
+    .mock-kicker { color: #bdc9df; font-size: 6px; letter-spacing: .16em; }
+    .mock-title { max-width: 120px; color: white; font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 700; line-height: 1.05; }
+    .mock-line { width: 83%; height: 4px; border-radius: 5px; background: rgba(255,255,255,.18); }
+    .mock-line.short { width: 57%; }
+    .mock-action { margin-top: 3px; padding: 5px 8px; border-radius: 5px; color: #080a0b; background: var(--yellow); font-size: 6px; font-weight: 800; }
+    .course-planet { align-self: center; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 30% 28%, #a5e9ff, #537be8 27%, #221c51 64%, #0c1123 72%); box-shadow: 0 0 23px rgba(73,185,255,.3); }
+
+    .bot-window { top: 23px; left: 17%; width: 66%; height: 192px; transform: rotate(2deg); }
+    .bot-header { display: flex; align-items: center; gap: 6px; padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,.08); color: #eef4ff; font-size: 8px; }
+    .bot-avatar { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, #55d5ff, #9d68ff); }
+    .chat-area { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+    .bubble { max-width: 83%; padding: 7px 9px; border: 1px solid rgba(255,255,255,.07); border-radius: 9px 9px 9px 2px; color: #dce5f6; background: #182033; font-size: 7px; }
+    .bubble.reply { align-self: flex-end; border-color: rgba(73,185,255,.19); border-radius: 9px 9px 2px 9px; background: #18304a; }
+    .reply-options { display: flex; gap: 5px; margin-top: 2px; }
+    .reply-options span { padding: 4px 6px; border: 1px solid rgba(73,185,255,.34); border-radius: 5px; color: #a7e4ff; font-size: 6px; }
+
+    .crm-window { top: 32px; left: 10%; width: 80%; height: 177px; transform: rotate(-2deg); }
+    .crm-layout { display: grid; height: calc(100% - 23px); grid-template-columns: 28% 1fr; }
+    .crm-side { padding: 9px 7px; border-right: 1px solid rgba(255,255,255,.07); }
+    .crm-nav { height: 5px; margin-bottom: 8px; border-radius: 4px; background: rgba(255,255,255,.12); }
+    .crm-nav.active { background: rgba(73,185,255,.7); }
+    .crm-main { padding: 10px; }
+    .crm-heading { width: 58%; height: 7px; margin-bottom: 9px; border-radius: 4px; background: rgba(255,255,255,.62); }
+    .crm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .crm-stat { height: 30px; border: 1px solid rgba(255,255,255,.08); border-radius: 5px; background: rgba(255,255,255,.035); }
+    .crm-chart { display: flex; height: 60px; align-items: end; gap: 5px; margin-top: 9px; padding: 6px; border: 1px solid rgba(255,255,255,.07); border-radius: 5px; }
+    .crm-chart span { flex: 1; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #58d1ff, #7456e8); opacity: .8; }
+    .crm-chart span:nth-child(1) { height: 35%; }
+    .crm-chart span:nth-child(2) { height: 55%; }
+    .crm-chart span:nth-child(3) { height: 42%; }
+    .crm-chart span:nth-child(4) { height: 72%; }
+    .crm-chart span:nth-child(5) { height: 62%; }
+    .crm-chart span:nth-child(6) { height: 88%; }
+    .crm-chart span:nth-child(7) { height: 76%; }
+
+    .about-orb {
+      position: relative;
+      display: grid;
+      min-height: 370px;
+      overflow: hidden;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(86,85,191,.3), transparent 35%),
+        radial-gradient(circle at 22% 78%, rgba(73,185,255,.14), transparent 35%),
+        rgba(13,17,28,.76);
+    }
+
+    .about-orb::before,
+    .about-orb::after {
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      content: "";
+      border: 1px solid rgba(200,218,255,.17);
+      border-radius: 50%;
+    }
+
+    .about-orb::after { width: 320px; height: 320px; transform: rotateX(68deg) rotate(-25deg); }
+    .about-core { width: 150px; height: 150px; border: 1px solid rgba(210,230,255,.3); border-radius: 50%; background: radial-gradient(circle at 31% 26%, #88dbff, #4a68bb 25%, #492c85 58%, #0b1120 77%); box-shadow: 0 0 50px rgba(96,123,238,.3), inset -18px -20px 34px rgba(0,0,0,.5); }
+
+    .field {
+      width: 100%;
+      border: 1px solid rgba(225,233,255,.13);
+      border-radius: 12px;
+      color: var(--ink);
+      background: rgba(7,10,18,.58);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .field::placeholder { color: #758097; }
+    .field:focus { border-color: rgba(73,185,255,.62); outline: none; background: rgba(7,10,18,.86); box-shadow: 0 0 0 3px rgba(73,185,255,.09), 0 0 24px rgba(73,185,255,.07); }
+
+    .reveal { opacity: 1; transform: none; }
+    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; }
+    .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes planet-float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-11px) rotate(2deg); } }
+    @keyframes chip-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes portrait-drift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes orbit-turn { from { transform: rotateX(67deg) rotate(-24deg); } to { transform: rotateX(67deg) rotate(336deg); } }
+    @keyframes star-drift { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 210px 210px, -280px 280px, 340px -340px; } }
+
+    @media (max-width: 767px) {
+      html { scroll-padding-top: 82px; }
+      .section-shell { width: min(100% - 2rem, 1180px); }
+      .section-pad { padding-block: 4.5rem; }
+      .hero-art { min-height: 350px; margin-top: -.5rem; }
+      .planet { top: 7%; left: 20%; width: 58%; }
+      .orbit { top: 0; left: 7%; width: 82%; }
+      .float-chip.one { top: 7%; right: -1%; }
+      .float-chip.two { bottom: 8%; left: 0; }
+      .portrait-frame { right: 5%; bottom: 1%; width: 135px; }
+      .about-orb { min-height: 280px; }
+      .about-orb::before { width: 190px; height: 190px; }
+      .about-orb::after { width: 245px; height: 245px; }
+      .about-core { width: 118px; height: 118px; }
+    }
+
+    @media (max-width: 420px) {
+      .float-chip { padding: .56rem .68rem; font-size: .65rem; }
+      .float-chip.two { bottom: 3%; }
+      .hero-art { min-height: 310px; }
+      .portrait-frame { width: 112px; }
+      .portrait-label { font-size: .59rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .js .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -left-48 top-[28rem] h-96 w-96 rounded-full bg-sky-500/5 blur-3xl"></div>
+    <div class="absolute -right-44 top-[64rem] h-[28rem] w-[28rem] rounded-full bg-violet-500/10 blur-3xl"></div>
+  </div>
+
+  <header class="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
+    <div class="header-shell section-shell relative flex h-[68px] items-center justify-between rounded-2xl px-4 sm:h-[76px] sm:px-6">
+      <a class="flex items-center gap-3" href="#top" aria-label="Azat Digital — на главную">
+        <span class="brand-mark font-display text-sm font-bold">A<span class="text-white">D</span></span>
+        <span class="leading-tight">
+          <span class="block font-display text-sm font-bold tracking-wide text-white sm:text-base">Azat Digital</span>
+          <span class="hidden text-[10px] tracking-[.13em] text-slate-400 sm:block">WEB · AUTOMATION · CRM</span>
+        </span>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-sm font-semibold lg:flex" aria-label="Основная навигация">
+        <a class="nav-link" href="#services">Услуги</a>
+        <a class="nav-link" href="#portfolio">Портфолио</a>
+        <a class="nav-link" href="#about">Обо мне</a>
+        <a class="nav-link" href="#contacts">Контакты</a>
+      </nav>
+
+      <div class="hidden items-center gap-4 lg:flex">
+        <span class="flex items-center gap-2 text-xs text-slate-400"><span class="h-2 w-2 rounded-full bg-lime-300 shadow-[0_0_12px_rgba(190,242,100,.8)]"></span>Открыт к проектам</span>
+        <a class="button-primary rounded-xl px-5 py-3 text-sm font-extrabold" href="#contacts">Связаться <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <button id="menu-button" class="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/[.04] text-white lg:hidden" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu">
+        <svg id="menu-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <nav id="mobile-menu" class="glass absolute left-0 right-0 top-full mt-2 hidden rounded-2xl p-3 lg:hidden" aria-label="Мобильная навигация">
+        <a class="mobile-link block rounded-xl px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[.06]" href="#services">Услуги</a>
+        <a class="mobile-link block rounded-xl px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[.06]" href="#portfolio">Портфолио</a>
+        <a class="mobile-link block rounded-xl px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[.06]" href="#about">Обо мне</a>
+        <a class="mobile-link block rounded-xl px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/[.06]" href="#contacts">Контакты</a>
+        <a class="button-primary mt-2 block rounded-xl px-4 py-3 text-center text-sm font-extrabold" href="#contacts">Связаться <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+    <section class="section-shell grid min-h-[760px] items-center gap-7 pb-16 pt-32 md:min-h-[850px] md:grid-cols-[1.06fr_.94fr] md:gap-0 md:pb-20 md:pt-36">
+      <div class="relative z-10 max-w-2xl reveal">
+        <span class="eyebrow mb-7">Цифровые решения для малого бизнеса</span>
+        <h1 class="font-display text-[clamp(2.8rem,6.1vw,5.45rem)] font-semibold leading-[.99] tracking-[-.065em] text-white">
+          Сайты и автоматизация, <span class="text-gradient">которые приводят к заявкам</span>
+        </h1>
+        <p class="mt-7 max-w-xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+          Я Азат, веб-разработчик и digital-специалист. Создаю сайты, Telegram-ботов, мини-приложения и CRM — чтобы клиенту было легко обратиться, а вам не приходилось терять заявки и время на рутину.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a class="button-primary inline-flex min-h-14 items-center justify-center gap-3 rounded-xl px-6 text-sm font-extrabold" href="#contacts">Обсудить проект <span class="text-lg" aria-hidden="true">↗</span></a>
+          <a class="button-secondary inline-flex min-h-14 items-center justify-center gap-3 rounded-xl px-6 text-sm font-bold" href="#portfolio">Смотреть проекты <span class="text-lg text-sky-200" aria-hidden="true">↓</span></a>
+        </div>
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-slate-400 sm:text-sm">
+          <span class="inline-flex items-center gap-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 14.2 9.8 21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z" stroke="#f6ef00" stroke-width="1.5" stroke-linejoin="round"/></svg>Быстро с современными ИИ-инструментами</span>
+          <span class="inline-flex items-center gap-2"><span class="h-1.5 w-1.5 rounded-full bg-sky-300"></span>Понятный процесс и стоимость</span>
+        </div>
+      </div>
+
+      <div class="hero-art reveal" aria-label="Космическая иллюстрация и фотография Азата">
+        <div class="orbit" aria-hidden="true"></div>
+        <div class="planet" aria-hidden="true"></div>
+        <div class="absolute left-[13%] top-[25%] h-1 w-1 rounded-full bg-white shadow-[0_0_10px_3px_rgba(255,255,255,.6)]" aria-hidden="true"></div>
+        <div class="absolute right-[15%] top-[58%] h-1.5 w-1.5 rounded-full bg-violet-200 shadow-[0_0_16px_4px_rgba(157,104,255,.6)]" aria-hidden="true"></div>
+        <div class="absolute bottom-[19%] left-[28%] h-1 w-1 rounded-full bg-sky-100 shadow-[0_0_12px_4px_rgba(73,185,255,.7)]" aria-hidden="true"></div>
+        <div class="float-chip one"><span class="chip-dot"></span><span>Сайты · боты · CRM</span></div>
+        <div class="float-chip two"><span class="text-base text-sky-200" aria-hidden="true">✦</span><span>От задачи до запуска</span></div>
+        <figure class="portrait-frame" aria-label="Фотография Азата">
+          <span class="portrait-orbit" aria-hidden="true"></span>
+          <img class="portrait-photo" src="assets/azat-photo.png" alt="Азат — веб-разработчик и digital-специалист" width="640" height="640">
+        </figure>
+        <span class="portrait-label">Digital-специалист</span>
+      </div>
+    </section>
+
+    <section id="services" class="section-pad border-y border-white/[.055] bg-[#0b0e17]/65">
+      <div class="section-shell">
+        <div class="mb-10 flex flex-col justify-between gap-5 md:mb-14 md:flex-row md:items-end">
+          <div class="reveal">
+            <span class="eyebrow">Что можно делегировать</span>
+            <h2 class="font-display mt-4 text-3xl font-semibold tracking-[-.045em] text-white sm:text-5xl">Инструменты, которые работают на бизнес</h2>
+          </div>
+          <p class="max-w-md text-sm leading-6 text-slate-400 reveal">Подберём формат под вашу задачу: от первого сайта до автоматизации обработки обращений.</p>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-3">
+          <article class="service-card rounded-2xl p-6 sm:p-7 reveal">
+            <div class="icon-box mb-8">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8M12 17v4M7.5 9h9M7.5 12h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <p class="mb-3 text-xs font-bold uppercase tracking-[.16em] text-sky-200">01 / Привлечение</p>
+            <h3 class="font-display text-xl font-semibold text-white">Сайты под ключ</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-400">Получите понятную витрину услуг, которая вызывает доверие, отвечает на вопросы и ведёт посетителя к заявке.</p>
+            <a class="mt-7 inline-flex items-center gap-2 text-sm font-bold text-white transition hover:text-yellow-200" href="#contacts">Обсудить сайт <span aria-hidden="true">↗</span></a>
+          </article>
+
+          <article class="service-card rounded-2xl p-6 sm:p-7 reveal">
+            <div class="icon-box mb-8">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.4a7.4 7.4 0 0 1-7.7 7.4 8.2 8.2 0 0 1-3.4-.8L4 19l1.2-4.1a7 7 0 0 1-1.1-3.6A7.4 7.4 0 0 1 11.8 4h.5a7.4 7.4 0 0 1 7.7 7.1v.3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+            </div>
+            <p class="mb-3 text-xs font-bold uppercase tracking-[.16em] text-violet-200">02 / Автоматизация</p>
+            <h3 class="font-display text-xl font-semibold text-white">Telegram-боты</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-400">Принимайте заявки, записывайте клиентов и отвечайте на частые вопросы без постоянной ручной переписки.</p>
+            <a class="mt-7 inline-flex items-center gap-2 text-sm font-bold text-white transition hover:text-yellow-200" href="#contacts">Обсудить бота <span aria-hidden="true">↗</span></a>
+          </article>
+
+          <article class="service-card rounded-2xl p-6 sm:p-7 reveal">
+            <div class="icon-box mb-8">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 17h7M17 13.5v7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <p class="mb-3 text-xs font-bold uppercase tracking-[.16em] text-yellow-100">03 / Управление</p>
+            <h3 class="font-display text-xl font-semibold text-white">Мини-приложения и CRM</h3>
+            <p class="mt-3 text-sm leading-6 text-slate-400">Соберите клиентов, статусы и задачи в одном интерфейсе — и держите процессы под контролем.</p>
+            <a class="mt-7 inline-flex items-center gap-2 text-sm font-bold text-white transition hover:text-yellow-200" href="#contacts">Обсудить систему <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="steps" class="section-pad">
+      <div class="section-shell">
+        <div class="mb-10 text-center reveal">
+          <span class="eyebrow justify-center">Понятный путь проекта</span>
+          <h2 class="font-display mt-4 text-3xl font-semibold tracking-[-.045em] text-white sm:text-5xl">Просто понять. Легко начать.</h2>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          <article class="step-card rounded-2xl p-6 sm:p-8 reveal">
+            <p class="step-number font-display text-5xl font-semibold tracking-[-.06em]">01</p>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Обсуждаем задачу</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-400">Уточняем цель, аудиторию и формат решения, чтобы договориться об объёме работ.</p>
+          </article>
+          <article class="step-card rounded-2xl p-6 sm:p-8 reveal">
+            <p class="step-number font-display text-5xl font-semibold tracking-[-.06em]">02</p>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Разрабатываем решение</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-400">Создаю сайт, бота, мини-приложение или CRM по согласованной структуре.</p>
+          </article>
+          <article class="step-card rounded-2xl p-6 sm:p-8 reveal">
+            <p class="step-number font-display text-5xl font-semibold tracking-[-.06em]">03</p>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Готовим к запуску</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-400">Финализирую детали и подготавливаю проект к запуску.</p>
+          </article>
+        </div>
+        <p class="mt-4 text-center text-xs text-slate-500 reveal">Каждый следующий шаг опирается на согласованный результат предыдущего.</p>
+      </div>
+    </section>
+
+    <section id="portfolio" class="section-pad border-y border-white/[.055] bg-[#0b0e17]/65">
+      <div class="section-shell">
+        <div class="mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between">
+          <div class="reveal">
+            <span class="eyebrow">Портфолио</span>
+            <h2 class="font-display mt-4 text-3xl font-semibold tracking-[-.045em] text-white sm:text-5xl">Идеи для цифрового роста</h2>
+          </div>
+          <p class="max-w-md text-sm leading-6 text-slate-400 reveal">Ниже — демо-концепции интерфейсов. Реальные работы и подтверждённые результаты добавим, когда будут материалы.</p>
+        </div>
+
+        <div class="grid gap-5 lg:grid-cols-3">
+          <article class="project-card rounded-2xl reveal">
+            <div class="project-art" role="img" aria-label="Демо-макет сайта онлайн-школы">
+              <div class="mock-window course-window">
+                <div class="mock-top"><i></i><i></i><i></i></div>
+                <div class="course-content">
+                  <div class="course-copy">
+                    <span class="mock-kicker">ОНЛАЙН-ШКОЛА</span>
+                    <strong class="mock-title">Учитесь в своём темпе</strong>
+                    <span class="mock-line"></span><span class="mock-line short"></span>
+                    <span class="mock-action">ПОДОБРАТЬ КУРС</span>
+                  </div>
+                  <div class="course-planet"></div>
+                </div>
+              </div>
+              <span class="absolute bottom-4 left-5 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-yellow-100">Демо-концепт</span>
+            </div>
+            <div class="p-5 sm:p-6">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <h3 class="font-display text-lg font-semibold text-white">Сайт онлайн-школы</h3><span class="text-sky-200" aria-hidden="true">↗</span>
+              </div>
+              <p class="text-sm leading-6 text-slate-400">Структура программы, ответы на вопросы и простой путь к записи на обучение.</p>
+            </div>
+          </article>
+
+          <article class="project-card rounded-2xl reveal">
+            <div class="project-art" role="img" aria-label="Демо-макет Telegram-бота для записи клиентов">
+              <div class="mock-window bot-window">
+                <div class="bot-header"><span class="bot-avatar"></span><strong>Запись онлайн</strong><span class="ml-auto text-emerald-300">●</span></div>
+                <div class="chat-area">
+                  <div class="bubble">Здравствуйте! На какой день подобрать время?</div>
+                  <div class="bubble reply">На завтра после обеда</div>
+                  <div class="bubble">Есть варианты в 15:00 и 17:30</div>
+                  <div class="reply-options"><span>15:00</span><span>17:30</span></div>
+                </div>
+              </div>
+              <span class="absolute bottom-4 left-5 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-sky-100">Демо-концепт</span>
+            </div>
+            <div class="p-5 sm:p-6">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <h3 class="font-display text-lg font-semibold text-white">Бот для записи</h3><span class="text-sky-200" aria-hidden="true">↗</span>
+              </div>
+              <p class="text-sm leading-6 text-slate-400">Сценарий записи помогает клиенту выбрать услугу и оставить обращение в любое время.</p>
+            </div>
+          </article>
+
+          <article class="project-card rounded-2xl reveal">
+            <div class="project-art" role="img" aria-label="Демо-макет CRM-панели заявок">
+              <div class="mock-window crm-window">
+                <div class="mock-top"><i></i><i></i><i></i></div>
+                <div class="crm-layout">
+                  <div class="crm-side"><div class="crm-nav active"></div><div class="crm-nav"></div><div class="crm-nav"></div><div class="crm-nav"></div></div>
+                  <div class="crm-main">
+                    <div class="crm-heading"></div>
+                    <div class="crm-stats"><div class="crm-stat"></div><div class="crm-stat"></div><div class="crm-stat"></div></div>
+                    <div class="crm-chart"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+              </div>
+              <span class="absolute bottom-4 left-5 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-[.14em] text-violet-100">Демо-концепт</span>
+            </div>
+            <div class="p-5 sm:p-6">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <h3 class="font-display text-lg font-semibold text-white">CRM для заявок</h3><span class="text-sky-200" aria-hidden="true">↗</span>
+              </div>
+              <p class="text-sm leading-6 text-slate-400">Панель для просмотра обращений, этапов работы и следующих действий по клиентам.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section-pad">
+      <div class="section-shell grid items-center gap-10 md:grid-cols-[.9fr_1.1fr] md:gap-16">
+        <div class="about-orb reveal" role="img" aria-label="Космическая иллюстрация: планета в орбите">
+          <div class="about-core" aria-hidden="true"></div>
+          <span class="absolute bottom-5 left-5 rounded-full border border-white/10 bg-black/35 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.17em] text-slate-300">Azat Digital</span>
+          <span class="absolute right-[15%] top-[18%] h-2 w-2 rounded-full bg-yellow-200 shadow-[0_0_15px_4px_rgba(246,239,0,.45)]" aria-hidden="true"></span>
+        </div>
+        <div class="reveal">
+          <span class="eyebrow">Обо мне</span>
+          <h2 class="font-display mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] text-white sm:text-5xl">Технологии должны упрощать работу, а не усложнять её</h2>
+          <p class="mt-6 text-base leading-7 text-slate-300">Я Азат — веб-разработчик и digital-специалист. Помогаю малому бизнесу, онлайн-школам, репетиторам и салонам красоты запускать сайты и цифровые инструменты, которые отвечают на реальные задачи бизнеса.</p>
+          <p class="mt-4 text-sm leading-7 text-slate-400">Вникаю в процесс, предлагаю понятный вариант решения и заранее обсуждаю объём работ. Использую современные ИИ-инструменты для скорости, а качество и детали проверяю сам.</p>
+          <div class="mt-7 grid gap-3 sm:grid-cols-2">
+            <div class="about-panel rounded-xl p-4">
+              <span class="mb-2 block text-xs font-bold uppercase tracking-[.14em] text-sky-200">Прозрачность</span>
+              <span class="text-sm leading-6 text-slate-300">План, этапы и стоимость понятны до старта.</span>
+            </div>
+            <div class="about-panel rounded-xl p-4">
+              <span class="mb-2 block text-xs font-bold uppercase tracking-[.14em] text-yellow-100">Современный подход</span>
+              <span class="text-sm leading-6 text-slate-300">Продуманный интерфейс и технологии по задаче.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contacts" class="section-pad border-t border-white/[.055] bg-[#0b0e17]/70">
+      <div class="section-shell">
+        <div class="grid gap-8 lg:grid-cols-[.92fr_1.08fr] lg:gap-14">
+          <div class="reveal">
+            <span class="eyebrow">Контакты</span>
+            <h2 class="font-display mt-4 text-3xl font-semibold leading-tight tracking-[-.045em] text-white sm:text-5xl">Есть задача? Давайте найдём для неё решение.</h2>
+            <p class="mt-5 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">Расскажите, что хотите запустить или автоматизировать. Обсудим формат, сроки и стоимость — без обязательств.</p>
+            <a class="button-secondary mt-8 inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold" href="#contact-form"><span class="text-sky-200" aria-hidden="true">↓</span> Перейти к форме</a>
+          </div>
+
+          <form id="contact-form" class="glass rounded-2xl p-5 sm:p-8 reveal">
+            <div class="mb-6">
+              <span class="text-xs font-bold uppercase tracking-[.16em] text-yellow-100">Первый шаг</span>
+              <h3 class="font-display mt-2 text-xl font-semibold text-white sm:text-2xl">Коротко о вашем проекте</h3>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="block">
+                <span class="mb-2 block text-xs font-semibold text-slate-300">Ваше имя</span>
+                <input class="field px-4 py-3.5 text-sm" name="name" type="text" autocomplete="name" placeholder="Как к вам обращаться?" required>
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-xs font-semibold text-slate-300">Телефон или Telegram</span>
+                <input class="field px-4 py-3.5 text-sm" name="contact" type="text" autocomplete="tel" placeholder="+7 или @username" required>
+              </label>
+            </div>
+            <label class="mt-4 block">
+              <span class="mb-2 block text-xs font-semibold text-slate-300">Что нужно сделать?</span>
+              <textarea class="field min-h-28 resize-y px-4 py-3.5 text-sm" name="message" placeholder="Сайт, бот, автоматизация или CRM…" rows="4"></textarea>
+            </label>
+            <button class="button-primary mt-5 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl px-6 text-sm font-extrabold sm:w-auto" type="submit">Отправить заявку <span aria-hidden="true">↗</span></button>
+            <p class="mt-4 text-[11px] leading-5 text-slate-500">Форма пока работает в демонстрационном режиме: введённые данные не отправляются и не сохраняются. Для реальных заявок подключите канал связи.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/[.07] bg-black/20 py-7">
+    <div class="section-shell flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <a class="flex items-center gap-3" href="#top">
+        <span class="brand-mark h-9 w-9 text-xs font-bold">A<span class="text-white">D</span></span>
+        <span><span class="block font-display text-sm font-bold text-white">Azat Digital</span><span class="text-[10px] text-slate-500">Сайты · автоматизация · цифровые продукты</span></span>
+      </a>
+      <div class="flex items-center gap-5 text-xs font-semibold text-slate-400">
+        <a class="transition hover:text-white" href="#services">Услуги ↗</a>
+        <a class="transition hover:text-white" href="#portfolio">Портфолио ↗</a>
+        <a class="transition hover:text-white" href="#top">Наверх ↑</a>
+      </div>
+      <p class="text-[11px] text-slate-600">© <span id="current-year">2026</span> Azat Digital</p>
+    </div>
+  </footer>
+
+  <script>
+    document.documentElement.classList.add("js");
+
+    const menuButton = document.getElementById("menu-button");
+    const mobileMenu = document.getElementById("mobile-menu");
+    const menuIcon = document.getElementById("menu-icon");
+
+    function closeMobileMenu() {
+      mobileMenu.classList.add("hidden");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Открыть меню");
+      menuIcon.innerHTML = '<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
+    }
+
+    menuButton.addEventListener("click", function () {
+      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+      menuButton.setAttribute("aria-expanded", String(!isOpen));
+      menuButton.setAttribute("aria-label", isOpen ? "Открыть меню" : "Закрыть меню");
+      mobileMenu.classList.toggle("hidden", isOpen);
+      menuIcon.innerHTML = isOpen
+        ? '<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
+        : '<path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        const targetId = link.getAttribute("href").slice(1);
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (link.classList.contains("mobile-link") || link.closest("#mobile-menu")) closeMobileMenu();
+      });
+    });
+
+    const revealItems = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const revealObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealItems.forEach(function (item) { revealObserver.observe(item); });
+    } else {
+      revealItems.forEach(function (item) { item.classList.add("is-visible"); });
+    }
+
+    document.getElementById("contact-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      alert("Форма сейчас в демонстрационном режиме: данные не отправлены.");
+      event.currentTarget.reset();
+    });
+
+    document.getElementById("current-year").textContent = String(new Date().getFullYear());
+  </script>
+</body>
+</html>

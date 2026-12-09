@@ -1,0 +1,8 @@
+/*
+!/.gitignore
+!/index.html
+!/assets/
+/assets/*
+!/assets/azat-photo.png
+!/.nojekyll
+!/README.md
