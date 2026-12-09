@@ -6,3 +6,7 @@
 !/assets/azat-photo.png
 !/.nojekyll
 !/README.md
+!/telegram-mini-app/
+/telegram-mini-app/*
+!/telegram-mini-app/index.html
+!/telegram-mini-app/README.md
