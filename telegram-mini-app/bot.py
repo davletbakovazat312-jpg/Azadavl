@@ -33,8 +33,8 @@ try:
     ADMIN_CHAT_ID = int(ADMIN_CHAT_ID_RAW)
 except ValueError as exc:
     raise RuntimeError("ADMIN_CHAT_ID должен быть числовым Telegram ID") from exc
-if ADMIN_CHAT_ID <= 0:
-    raise RuntimeError("Укажите свой положительный ADMIN_CHAT_ID в файле .env")
+if ADMIN_CHAT_ID == 0:
+    raise RuntimeError("Укажите Telegram ID пользователя или группы в ADMIN_CHAT_ID в файле .env")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -78,8 +78,10 @@ async def start(message: Message) -> None:
 
 @dp.message(Command("id"))
 async def show_user_id(message: Message) -> None:
+    lines = [f"ID этого чата: {message.chat.id}"]
     if message.from_user:
-        await message.answer(f"Ваш Telegram ID: {message.from_user.id}")
+        lines.append(f"Ваш Telegram ID: {message.from_user.id}")
+    await message.answer("\n".join(lines))
 
 
 @dp.message(F.web_app_data)
